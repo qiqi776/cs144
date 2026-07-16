@@ -1,6 +1,9 @@
 #pragma once
 
 #include "byte_stream.hh"
+#include <cstdint>
+#include <map>
+#include <optional>
 
 class Reassembler
 {
@@ -43,4 +46,8 @@ public:
 
 private:
   ByteStream output_;
+  uint64_t next_unassembled_ {};               // 下一个还没有写进output的字节编号
+  std::map<uint64_t, std::string> pending_ {}; // 暂存的乱序片段
+  std::optional<uint64_t> eof_index_ {};       // 记录整个字节流结束的位置
+  uint64_t pending_bytes_ {};                  // pending_中字节流的大小
 };
