@@ -4,14 +4,17 @@
 #include "tcp_receiver_message.hh"
 #include "tcp_sender_message.hh"
 
+#include <cstdint>
+#include <deque>
 #include <functional>
+#include <sys/types.h>
 
 class TCPSender
 {
 public:
   /* Construct TCP sender with given default Retransmission Timeout and possible ISN */
   TCPSender( ByteStream&& input, Wrap32 isn, uint64_t initial_RTO_ms )
-    : input_( std::move( input ) ), isn_( isn ), initial_RTO_ms_( initial_RTO_ms )
+    : input_( std::move( input ) ), isn_( isn ), initial_RTO_ms_( initial_RTO_ms ), cur_RTO_ms_( initial_RTO_ms )
   {}
 
   /* Generate an empty TCPSenderMessage */
@@ -37,9 +40,28 @@ public:
   Writer& writer() { return input_.writer(); }
 
 private:
+  struct OutstandingSegment
+  {
+    uint64_t abs_seqno {};
+    TCPSenderMessage msg {};
+  };
+
   Reader& reader() { return input_.reader(); }
 
   ByteStream input_;
   Wrap32 isn_;
   uint64_t initial_RTO_ms_;
+
+  std::deque<OutstandingSegment> outstanding_ {};
+
+  bool syn_sent_ {}; // 是否发送过 SYN
+  bool fin_sent_ {}; // 是否发送过 FIN
+  uint64_t receiver_window_size_ { 1 };
+
+  uint64_t timer_ms_ {};        // 已经过去的时间
+  uint64_t cur_RTO_ms_ {};      // 当前超时时间
+  uint64_t retransmissions_ {}; // 重传次数
+
+  uint64_t next_seqno_ {};
+  uint64_t cur_seqno_ {};
 };
