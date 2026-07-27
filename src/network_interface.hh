@@ -4,8 +4,11 @@
 #include "ethernet_frame.hh"
 #include "ipv4_datagram.hh"
 
+#include <map>
 #include <memory>
 #include <queue>
+#include <utility>
+#include <vector>
 
 // A "network interface" that connects IP (the internet layer, or network layer)
 // with Ethernet (the network access layer, or link layer).
@@ -82,4 +85,8 @@ private:
 
   // Datagrams that have been received
   std::queue<InternetDatagram> datagrams_received_ {};
+  
+  std::map<uint32_t, std::pair<EthernetAddress, size_t>> arp_cache_;
+  std::map<uint32_t, std::vector<InternetDatagram>> waiting_datagrams_;
+  std::map<uint32_t, size_t> arp_request_timer_;
 };
