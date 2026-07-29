@@ -1,8 +1,11 @@
 #pragma once
 
+#include "address.hh"
 #include "exception.hh"
 #include "network_interface.hh"
 
+#include <cstddef>
+#include <cstdint>
 #include <optional>
 
 // \brief A router that has multiple network interfaces and
@@ -30,6 +33,15 @@ public:
 
   // Route packets between the interfaces
   void route();
+
+  struct RouteEntry
+  {
+    uint32_t route_prefix = 0;
+    uint8_t prefix_length = 0;
+    std::optional<Address> next_hop = std::nullopt;
+    size_t interface_num = 0;
+  };
+  std::vector<RouteEntry> route_list_ {};
 
 private:
   // The router's collection of network interfaces
